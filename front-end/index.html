@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ecommerce App</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+        }
+        .box {
+            background: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+        .product {
+            background: #e3f2fd;
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+<h2>Register</h2>
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<input id="password" placeholder="Password">
+<button onclick="register()">Register</button>
+</div>
+
+<div class="box">
+<h2>Login</h2>
+<input id="loginEmail" placeholder="Email">
+<input id="loginPassword" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<div class="box">
+<h2>Add Product</h2>
+<input id="pname" placeholder="Product Name">
+<input id="price" placeholder="Price">
+<button onclick="addProduct()">Add Product</button>
+</div>
+
+<div class="box">
+<h2>Products</h2>
+<div id="productList"></div>
+<button onclick="getProducts()">Load Products</button>
+</div>
+
+<script>
+let token = "";
+
+async function register() {
+    await fetch("http://localhost:5000/api/auth/register", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: name.value,
+            email: email.value,
+            password: password.value
+        })
+    });
+    alert("Registered");
+}
+
+async function login() {
+    const res = await fetch("http://localhost:5000/api/auth/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            email: loginEmail.value,
+            password: loginPassword.value
+        })
+    });
+
+    const data = await res.json();
+    token = data.token;
+    alert("Login Success");
+}
+
+async function addProduct() {
+    await fetch("http://localhost:5000/api/products", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": token
+        },
+        body: JSON.stringify({
+            name: pname.value,
+            price: price.value
+        })
+    });
+
+    getProducts(); // auto refresh
+}
+
+async function getProducts() {
+    const res = await fetch("http://localhost:5000/api/products");
+    const data = await res.json();
+
+    let output = "";
+    data.forEach(p => {
+        output += `<div class="product">
+            <b>${p.name}</b> - ₹${p.price}
+        </div>`;
+    });
+
+    document.getElementById("productList").innerHTML = output;
+}
+</script>
+
+</body>
+</html>
